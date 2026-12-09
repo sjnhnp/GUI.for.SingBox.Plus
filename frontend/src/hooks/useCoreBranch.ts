@@ -30,6 +30,7 @@ import {
   getKernelFileName,
   getKernelAssetFileName,
   getAcceleratedUrl,
+  getCronetLibFileName,
 } from '@/utils'
 
 const StableUrl = 'https://api.github.com/repos/SagerNet/sing-box/releases/latest'
@@ -73,6 +74,11 @@ export const useCoreBranch = (isAlpha = false) => {
 
   const CoreFilePath = `${CoreWorkingDirectory}/${getKernelFileName(isAlpha)}`
   const CoreBakFilePath = `${CoreFilePath}.bak`
+
+  const CronetLibFileName = getCronetLibFileName()
+  const CronetLibFilePath = `${CoreWorkingDirectory}/${CronetLibFileName}`
+  // Stable and alpha cores share CoreWorkingDirectory, so keep a per-branch backup
+  const CronetLibBakFilePath = `${CoreFilePath}.${CronetLibFileName}.bak`
 
   const downloadCore = async () => {
     downloading.value = true
@@ -129,11 +135,19 @@ export const useCoreBranch = (isAlpha = false) => {
         await UnzipZIPFile(downloadCacheFile, 'data/.cache')
         const tmpPath = `data/.cache/${assetName.replace('.zip', '')}`
         await MoveFile(`${tmpPath}/${stableFileName}`, CoreFilePath)
+        if (CronetLibFileName && (await FileExists(`${tmpPath}/${CronetLibFileName}`))) {
+          await ignoredError(MoveFile, CronetLibFilePath, CronetLibBakFilePath)
+          await MoveFile(`${tmpPath}/${CronetLibFileName}`, CronetLibFilePath)
+        }
         await RemoveFile(tmpPath)
       } else if (assetName.endsWith('.tar.gz')) {
         await UnzipTarGZFile(downloadCacheFile, 'data/.cache')
         const tmpPath = `data/.cache/${assetName.replace('.tar.gz', '')}`
         await MoveFile(`${tmpPath}/${stableFileName}`, CoreFilePath)
+        if (CronetLibFileName && (await FileExists(`${tmpPath}/${CronetLibFileName}`))) {
+          await ignoredError(MoveFile, CronetLibFilePath, CronetLibBakFilePath)
+          await MoveFile(`${tmpPath}/${CronetLibFileName}`, CronetLibFilePath)
+        }
         await RemoveFile(tmpPath)
       }
 
@@ -215,7 +229,12 @@ export const useCoreBranch = (isAlpha = false) => {
   const rollbackCore = async () => {
     await confirm('common.warning', 'settings.kernel.rollback')
 
-    const doRollback = () => MoveFile(CoreBakFilePath, CoreFilePath)
+    const doRollback = async () => {
+      await MoveFile(CoreBakFilePath, CoreFilePath)
+      if (CronetLibFileName && (await FileExists(CronetLibBakFilePath))) {
+        await MoveFile(CronetLibBakFilePath, CronetLibFilePath)
+      }
+    }
 
     const { branch } = appSettings.app.kernel
     const isCurrentRunning = kernelApiStore.running && (branch === Branch.Alpha) === isAlpha

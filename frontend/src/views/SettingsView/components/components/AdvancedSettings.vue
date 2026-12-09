@@ -9,7 +9,7 @@ const appSettings = useAppSettingsStore()
 const envStore = useEnvStore()
 
 const handleOpenFolder = async () => {
-  await OpenDir(envStore.env.basePath)
+  await OpenDir('data')
 }
 
 const handleOpenRollingReleaseFolder = async () => {
@@ -47,7 +47,10 @@ const githubProxySelect = computed({
 
   <Card>
     <div class="px-8 py-12 flex items-center justify-between">
-      <div class="text-16 font-bold">{{ $t('settings.appFolder.name') }}</div>
+      <div class="text-16 font-bold">
+        {{ $t('settings.appFolder.name') }}
+        <span class="font-normal text-12">({{ envStore.env.dataDir }})</span>
+      </div>
       <Button type="primary" icon="folder" @click="handleOpenFolder">
         <span class="ml-8">{{ $t('settings.appFolder.open') }}</span>
       </Button>

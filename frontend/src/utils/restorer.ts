@@ -436,18 +436,20 @@ const restoreRouteRuleset = (
       const strTag = String(tag)
       const ruleset = Defaults.DefaultRouteRuleset()
       ruleset.id = RouteRuleSetIds[strTag] || sampleID()
-      ruleset.type = raw.type
+      ruleset.type = raw.type || RulesetType.Inline
       ruleset.tag = strTag
 
-      if (raw.type === RulesetType.Inline) {
+      if (ruleset.type === RulesetType.Inline) {
         if ('rules' in raw) {
           ruleset.rules = JSON.stringify(raw.rules, null, 2)
         }
-      } else if (raw.type === RulesetType.Local) {
+      } else if (ruleset.type === RulesetType.Local) {
         if ('path' in raw) {
           const resolvedPath =
             typeof raw.path === 'string' ? raw.path.replace(/{tag}/g, strTag) : raw.path
-          const r = rulesetsStore.rulesets.find((v) => v.path === resolvedPath.replace('../', 'data/'))
+          const r = rulesetsStore.rulesets.find(
+            (v) => v.path === resolvedPath.replace('../', 'data/'),
+          )
           if (r) {
             ruleset.path = r.id
           } else {
@@ -457,7 +459,7 @@ const restoreRouteRuleset = (
         if ('format' in raw) {
           ruleset.format = raw.format
         }
-      } else if (raw.type === RulesetType.Remote) {
+      } else if (ruleset.type === RulesetType.Remote) {
         if ('format' in raw) {
           ruleset.format = raw.format
         }

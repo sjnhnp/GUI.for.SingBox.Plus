@@ -596,6 +596,7 @@ export default {
     url: '远程地址',
     path: '保存路径',
     type: '类型',
+    tags: '标签',
     menus: '菜单',
     hasUI: '是否具有用户界面',
     context: '上下文',
@@ -700,8 +701,8 @@ export default {
     systemTitleBar: '使用系统标题栏和边框',
     resetFont: '重置字体',
     appFolder: {
-      name: '应用程序文件夹',
-      open: '打开应用程序文件夹',
+      name: '数据文件夹',
+      open: '打开数据文件夹',
     },
     lang: {
       name: '语言',

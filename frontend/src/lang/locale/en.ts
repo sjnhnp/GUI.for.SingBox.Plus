@@ -583,6 +583,7 @@ export default {
     url: 'Remote Url',
     path: 'Save Path',
     type: 'Type',
+    tags: 'Tags',
     menus: 'Menus',
     hasUI: 'Has user interface',
     context: 'Context',
@@ -688,8 +689,8 @@ export default {
     systemTitleBar: 'Use system title bar and border',
     resetFont: 'Reset Font-Family',
     appFolder: {
-      name: 'App Folder',
-      open: 'Open application folder',
+      name: 'Data Folder',
+      open: 'Open data folder',
     },
     lang: {
       name: 'Language',
